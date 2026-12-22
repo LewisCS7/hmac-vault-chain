@@ -1,0 +1,1 @@
+nq02A_DB3_A P3 : EER bozorth3 = 9.3 % (seuil 5)

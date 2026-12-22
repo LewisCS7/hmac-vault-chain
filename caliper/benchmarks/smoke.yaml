@@ -1,0 +1,46 @@
+test:
+  name: hvc-smoke
+  description: Essai court pour vérifier que la chaîne Caliper -> Fabric -> chaincode fonctionne.
+  workers:
+    number: 2
+  rounds:
+    - label: register
+      description: EnregistrerGabarit (endossement Org1 + Org2)
+      txNumber: 40
+      rateControl:
+        type: fixed-load
+        opts:
+          transactionLoad: 5
+      workload:
+        module: workload/register.js
+    - label: read
+      description: LireGabarit (lecture seule)
+      txNumber: 40
+      rateControl:
+        type: fixed-load
+        opts:
+          transactionLoad: 5
+      workload:
+        module: workload/read.js
+        arguments:
+          preload: 10
+    - label: audit
+      description: InscrireDecision (journal d'audit)
+      txNumber: 40
+      rateControl:
+        type: fixed-load
+        opts:
+          transactionLoad: 5
+      workload:
+        module: workload/audit.js
+    - label: revoke
+      description: Revoquer
+      txNumber: 40
+      rateControl:
+        type: fixed-load
+        opts:
+          transactionLoad: 5
+      workload:
+        module: workload/revoke.js
+        arguments:
+          preload: 20

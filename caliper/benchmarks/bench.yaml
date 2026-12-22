@@ -1,0 +1,55 @@
+test:
+  name: hvc-bench
+  description: >
+    Latence et débit du chaincode hvc sur test-network (2 organisations, endossement AND, 1 orderer Raft).
+    La charge est exprimée en clients simultanés (fixed-load) : 2 workers x 5 / 25 / 50 = 10 / 50 / 100 clients.
+  workers:
+    number: 2
+  rounds:
+    # --- inscription (écriture) -------------------------------------------------
+    - label: register-c10
+      txNumber: 300
+      rateControl: { type: fixed-load, opts: { transactionLoad: 5 } }
+      workload: { module: workload/register.js }
+    - label: register-c50
+      txNumber: 600
+      rateControl: { type: fixed-load, opts: { transactionLoad: 25 } }
+      workload: { module: workload/register.js }
+    - label: register-c100
+      txNumber: 1000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 50 } }
+      workload: { module: workload/register.js }
+
+    # --- lecture (requête sur un seul pair) --------------------------------------
+    - label: read-c10
+      txNumber: 2000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 5 } }
+      workload: { module: workload/read.js, arguments: { preload: 20 } }
+    - label: read-c50
+      txNumber: 2000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 25 } }
+      workload: { module: workload/read.js, arguments: { preload: 20 } }
+    - label: read-c100
+      txNumber: 2000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 50 } }
+      workload: { module: workload/read.js, arguments: { preload: 20 } }
+
+    # --- journalisation (écriture) ------------------------------------------------
+    - label: audit-c10
+      txNumber: 300
+      rateControl: { type: fixed-load, opts: { transactionLoad: 5 } }
+      workload: { module: workload/audit.js }
+    - label: audit-c50
+      txNumber: 600
+      rateControl: { type: fixed-load, opts: { transactionLoad: 25 } }
+      workload: { module: workload/audit.js }
+    - label: audit-c100
+      txNumber: 1000
+      rateControl: { type: fixed-load, opts: { transactionLoad: 50 } }
+      workload: { module: workload/audit.js }
+
+    # --- révocation (écriture) : preload >= txNumber / 2 workers -------------------
+    - label: revoke-c50
+      txNumber: 100
+      rateControl: { type: fixed-load, opts: { transactionLoad: 25 } }
+      workload: { module: workload/revoke.js, arguments: { preload: 50 } }

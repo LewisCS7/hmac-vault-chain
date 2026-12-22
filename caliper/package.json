@@ -1,0 +1,9 @@
+{
+  "name": "hvc-caliper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bancs d'essai Caliper pour le chaincode hvc (registre, révocation, audit)",
+  "dependencies": {
+    "@hyperledger/caliper-cli": "0.6.0"
+  }
+}

@@ -1,0 +1,7 @@
+Référence : 2/95 utilisateurs légitimes acceptés (empreinte 2).
+1. Point du coffre modifié : 95/95 altérations détectées.
+2. Substitution du gabarit : usurpations réussies 95/95 avec une base classique, 0/95 avec la blockchain.
+3. Rejeu d'un coffre révoqué : 47/47 rejeux rejetés.
+4. Décision modifiée dans le journal : 95/95 modifications détectées.
+5. Écriture approuvée par une seule organisation : 95/95 refusées.
+Intégrité de la chaîne à la fin : True
