@@ -58,6 +58,7 @@ Machine utilisée (portable) :
 |---|---|
 | Système hôte | Windows 11 Professionnel, build 26300 |
 | Processeur | Intel Core i5-1145G7 @ 2,60 GHz (4 cœurs, 8 threads logiques) |
+| Mémoire physique | 39,8 Go (relevée sous Windows ; WSL2 n'en voit que 19 Go) |
 | WSL | 2.6.1.0, noyau 6.6.87.2 |
 | Distribution | Ubuntu 26.04.1 LTS, sous WSL2 (8 cœurs et 19 Go de RAM visibles) |
 | Docker | 28.5.2, Docker Compose v2.40.3 (Docker Desktop, intégration WSL activée) |
