@@ -74,7 +74,7 @@ python3 experiments/bench.py minuties/DB1 --n 100
 
 ```bash
 cd chaincode && go mod tidy && cd ..
-./network.sh deployCC -ccn hvc -ccp ../hmac_vault_chain/chaincode -ccl go \
+./network.sh deployCC -ccn hvc -ccp "$HOME/fabric-work/hmac-vault-chain/chaincode" -ccl go \
   -ccep "AND('Org1MSP.peer','Org2MSP.peer')"
 ```
 

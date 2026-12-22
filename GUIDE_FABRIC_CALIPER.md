@@ -46,7 +46,7 @@ Les valeurs sont la **médiane des 3 exécutions**, avec entre crochets le minim
 
 Le « débit » est la colonne *Throughput* de Caliper (transactions validées par seconde sur la durée du round). Une exécution préalable (première mesure, avant les répétitions) a donné des valeurs du même ordre, par exemple 81,0 TPS pour register-c50, 138,8 pour register-c100 et 449,9 pour read-c10 ; elle n'entre pas dans les médianes ci-dessus.
 
-Sources : [caliper/results/rep/](caliper/results/rep/) (`bench-r1.clean.log`, `bench-r2.clean.log`, `bench-r3.clean.log`, rapports `bench-r*.html`, `progress.txt`, `run_all.sh`) ; première exécution : [caliper/results/bench.log](caliper/results/bench.log) et [caliper/results/bench.html](caliper/results/bench.html). Ne pas oublier les limites de la section 13 avant d'utiliser ces chiffres dans l'article.
+Sources : [caliper/results/rep/](caliper/results/rep/) (rapports HTML `bench-r1.html` à `bench-r3.html`, `progress.txt`, `run_all.sh`). Les logs bruts des exécutions et la toute première exécution ne sont pas inclus dans ce dépôt. Ne pas oublier les limites de la section 13 avant d'utiliser ces chiffres dans l'article.
 
 ---
 
@@ -77,13 +77,14 @@ Prévoir de l'espace disque pour les images Docker (environ 2 Go pour Fabric), l
 
 ## 3. Fichiers à emporter
 
-Depuis le dossier du projet `Mesure_Fabric_Caliper` :
+Un seul dossier suffit : ce dépôt, `hmac-vault-chain/`. Il contient :
 
 | Élément | Rôle |
 |---|---|
-| `extracted/hmac_vault_chain/` | Le prototype, avec le dossier `chaincode/` complété : `go.sum` (généré), `go.mod` (mis à jour par `go mod tidy`) et `main_test.go` (3 tests, ajoutés) |
-| `hmac_vault_chain.zip` | L'original, sans `go.sum` ni tests, si vous préférez repartir du zip (voir étape 3) |
-| `caliper/` | Les bancs d'essai : `package.json`, `run.sh`, `scripts/gen-network-config.sh`, `benchmarks/smoke.yaml`, `benchmarks/bench.yaml`, `workload/*.js` |
+| `hvc/`, `experiments/`, `tests/`, `resultats/` | Le prototype Python, ses expériences et ses résultats |
+| `chaincode/` | Le chaincode Go, avec `go.sum` (généré), `go.mod` (mis à jour par `go mod tidy`) et `main_test.go` (3 tests, ajoutés) |
+| `caliper/` | Les bancs d'essai : `package.json`, `run.sh`, `scripts/gen-network-config.sh`, `benchmarks/smoke.yaml`, `benchmarks/bench.yaml`, `workload/*.js`, `results/rep/` (rapports de référence) |
+| `GUIDE_FABRIC_CALIPER.md` | Ce guide |
 
 Le dossier `caliper/results/` contient les résultats de référence ; il n'est pas nécessaire pour refaire les mesures.
 
@@ -194,24 +195,17 @@ Dans un nouveau terminal Ubuntu, `~/.profile` est relu automatiquement. Si un ou
 
 ```bash
 mkdir -p "$HOME/fabric-work"
-cp -r /mnt/d/<dossier>/Mesure_Fabric_Caliper/extracted/hmac_vault_chain "$HOME/fabric-work/"
+cp -r /mnt/d/<dossier>/hmac-vault-chain "$HOME/fabric-work/"
 ```
 
-Adapter le chemin `/mnt/d/...` à l'emplacement du projet sur l'autre PC (le lecteur `D:` devient `/mnt/d`).
+Adapter le chemin `/mnt/d/<dossier>/...` à l'emplacement du dépôt sur l'autre PC (le lecteur `D:` devient `/mnt/d`).
 
-*Variante à partir du zip seul* (sans `go.sum` ni tests ; non testée sous cette forme : j'avais dézippé avec Python sous Windows) :
-
-```bash
-python3 -m zipfile -e /chemin/vers/hmac_vault_chain.zip "$HOME/fabric-work/"
-cd "$HOME/fabric-work/hmac_vault_chain/chaincode" && go mod tidy
-```
-
-`go mod tidy` génère le `go.sum` manquant et ajoute quelques dépendances indirectes. Le fichier `main_test.go` n'est alors pas présent : le prendre dans `extracted/`.
+Le `go.sum` est déjà fourni. Si vous changez les dépendances du chaincode : `cd "$HOME/fabric-work/hmac-vault-chain/chaincode" && go mod tidy`.
 
 **3.2. Compiler, analyser et tester le chaincode :**
 
 ```bash
-cd "$HOME/fabric-work/hmac_vault_chain/chaincode"
+cd "$HOME/fabric-work/hmac-vault-chain/chaincode"
 go build ./... && echo "build OK"
 go vet ./...   && echo "vet OK"
 go test ./...                       # ok  hvc-chaincode
@@ -277,7 +271,7 @@ En cas d'échec : voir la section 14 (`jq`). Après une correction, repartir pro
 ```bash
 cd "$HOME/fabric-work/fabric-install/fabric-samples/test-network"
 ./network.sh deployCC -c mychannel -ccn hvc \
-  -ccp "$HOME/fabric-work/hmac_vault_chain/chaincode" -ccl go \
+  -ccp "$HOME/fabric-work/hmac-vault-chain/chaincode" -ccl go \
   -ccep "AND('Org1MSP.peer','Org2MSP.peer')"
 ```
 
@@ -343,13 +337,12 @@ L'utilisateur `smoke1` reste sur le registre ; cela ne gêne pas Caliper, dont l
 
 ## 11. Étape 8 : installer Caliper
 
-**8.1. Copier le dossier `caliper/` et installer :**
+**8.1. Installer Caliper** (le dossier `caliper/` est déjà copié avec le dépôt à l'étape 3) :
 
 ```bash
-cp -r /mnt/d/<dossier>/Mesure_Fabric_Caliper/caliper "$HOME/fabric-work/caliper"
-cd "$HOME/fabric-work/caliper"
+cd "$HOME/fabric-work/hmac-vault-chain/caliper"
 chmod +x run.sh scripts/*.sh
-sed -i 's/\r$//' run.sh scripts/*.sh        # supprime d'éventuelles fins de ligne Windows (CRLF)
+sed -i 's/\r$//' run.sh scripts/*.sh results/rep/run_all.sh        # supprime d'éventuelles fins de ligne Windows (CRLF)
 
 npm install --omit=dev
 npx caliper bind --caliper-bind-sut fabric:2.5
@@ -383,7 +376,7 @@ Points de conception à connaître :
 **9.1. Essai court** (environ 2 min 20 s) pour vérifier que tout fonctionne :
 
 ```bash
-cd "$HOME/fabric-work/caliper"
+cd "$HOME/fabric-work/hmac-vault-chain/caliper"
 mkdir -p results
 ./run.sh benchmarks/smoke.yaml smoke.html 2>&1 | tee results/smoke.log
 ```
@@ -401,9 +394,7 @@ Résultat obtenu : 160 transactions, 0 échec, `Benchmark successfully finished!
 **9.2 bis. Trois répétitions** (environ 32 min : 3 × 10 min 30 s + 2 pauses de 30 s). Le script `caliper/results/rep/run_all.sh` du projet enchaîne trois exécutions complètes et écrit l'avancement dans `results/rep/progress.txt` (la ligne `ALL DONE` marque la fin) :
 
 ```bash
-cd "$HOME/fabric-work/caliper"
-mkdir -p results/rep
-cp /mnt/d/<dossier>/Mesure_Fabric_Caliper/caliper/results/rep/run_all.sh results/rep/
+cd "$HOME/fabric-work/hmac-vault-chain/caliper"
 bash results/rep/run_all.sh        # laisser la fenêtre WSL ouverte jusqu'à « ALL DONE »
 ```
 
@@ -412,9 +403,8 @@ Les trois exécutions se font sur le même réseau, sans le réinitialiser (le r
 **9.3. Récupérer les résultats sous Windows :**
 
 ```bash
-mkdir -p /mnt/d/<dossier>/Mesure_Fabric_Caliper/caliper/results
-cp results/bench.html /mnt/d/<dossier>/Mesure_Fabric_Caliper/caliper/results/
-sed 's/\x1b\[[0-9;]*m//g' results/bench.log > /mnt/d/<dossier>/Mesure_Fabric_Caliper/caliper/results/bench.log   # retire les couleurs
+cp results/*.html /mnt/d/<dossier>/hmac-vault-chain/caliper/results/
+sed 's/\x1b\[[0-9;]*m//g' results/bench.log > /mnt/d/<dossier>/hmac-vault-chain/caliper/results/bench.log   # retire les couleurs
 ```
 
 ---
@@ -465,19 +455,19 @@ Cela efface le registre : pour refaire des mesures sur un réseau neuf, repartir
 ## 16. Ce que contient le dossier du projet
 
 ```
-Mesure_Fabric_Caliper/
-├── Synthese_projet_et_guide_Fabric.docx       synthèse d'origine
-├── Synthese_projet_et_guide_Fabric.md         la même synthèse, convertie en Markdown
-├── Guide_reproduction_Fabric_Caliper.md       ce guide
-├── hmac_vault_chain.zip                       prototype d'origine
-├── extracted/hmac_vault_chain/                prototype dézippé ; chaincode/ complété (go.sum, go.mod, main_test.go)
+hmac-vault-chain/
+├── README.md                    présentation du prototype et des mesures
+├── GUIDE_FABRIC_CALIPER.md      ce guide
+├── requirements.txt             dépendances Python
+├── hvc/, experiments/, tests/   prototype Python, expériences, tests (pytest)
+├── resultats/                   résultats des expériences de précision
+├── chaincode/                   main.go, main_test.go, go.mod, go.sum
 └── caliper/
     ├── package.json, run.sh
     ├── scripts/gen-network-config.sh
     ├── benchmarks/smoke.yaml, bench.yaml
     ├── workload/common.js, register.js, read.js, audit.js, revoke.js
-    └── results/smoke.html, smoke.log, bench.html, bench.log   (première exécution)
-        └── rep/   bench-r1..r3.clean.log, bench-r1..r3.html, progress.txt, run_all.sh   (3 répétitions)
+    └── results/rep/             bench-r1..r3.html, progress.txt, run_all.sh   (3 répétitions)
 ```
 
-Côté Ubuntu (non copié dans le projet) : `~/tools` (Go, Node.js, jq), `~/fabric-work/fabric-install` (Fabric et `fabric-samples`), `~/fabric-work/hmac_vault_chain`, `~/fabric-work/caliper`, et un bloc `fabric-tools` ajouté à `~/.profile`.
+Côté Ubuntu (non copié dans le dépôt) : `~/tools` (Go, Node.js, jq), `~/fabric-work/fabric-install` (Fabric et `fabric-samples`), `~/fabric-work/hmac-vault-chain` (copie du dépôt), et un bloc `fabric-tools` ajouté à `~/.profile`.
